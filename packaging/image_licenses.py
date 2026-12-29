@@ -53,6 +53,9 @@ def inventory():
             if not (Path("/usr/share/doc") / package.partition(":")[0] / "copyright").is_file():
                 raise FileNotFoundError(f"Missing Debian copyright for {package}")
             out.write(f"{line}\thttps://snapshot.debian.org/package/{quote(name)}/{quote(revision)}/\n")
+    with (licenses / "debian-packages.tsv").open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    (licenses / "debian-source.txt").write_text(f"{RELEASE}/debian-{digest}.tar\n")
 
 
 if __name__ == "__main__":

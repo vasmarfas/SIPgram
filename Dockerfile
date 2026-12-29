@@ -4,7 +4,7 @@ ARG TARGETARCH
 COPY packaging/ /build/
 RUN python /build/image_licenses.py fetch "$TARGETARCH"
 
-FROM python:3.12-slim-bookworm
+FROM python:3.12-slim-bookworm AS application
 
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 
@@ -33,3 +33,9 @@ HEALTHCHECK --interval=60s --timeout=10s --start-period=60s --retries=3 \
 
 ENTRYPOINT ["/usr/bin/tini", "--", "sipgram", "-c", "/app/config/config.yaml"]
 CMD ["run"]
+
+FROM scratch AS inventory
+COPY --from=application /app/licenses/debian-packages.tsv /debian-packages.tsv
+COPY --from=application /app/licenses/python-packages.tsv /python-packages.tsv
+
+FROM application AS final

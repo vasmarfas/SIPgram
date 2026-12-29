@@ -54,6 +54,10 @@ and [Debian Snapshot](https://snapshot.debian.org/) URL. Download the matching `
 it lists, including upstream tarballs, Debian changes and build instructions. Extract them with
 `dpkg-source -x package.dsc`. Use the source version from the image, including its epoch.
 
+For images with `/app/licenses/debian-source.txt`, the file links to the Debian source archive
+in the dependency release. Its name contains the SHA256 of `debian-packages.tsv`. CI checks
+both architectures before pushing the image and keeps existing archives when versions change.
+
 To download all source packages from a container's inventory, use Python 3.11 or later in
 the repository. The script checks the Snapshot file IDs and the SHA256 checksums in each
 source descriptor. Verify Debian signatures with `dscverify` before rebuilding.

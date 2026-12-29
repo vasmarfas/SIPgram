@@ -69,7 +69,7 @@ jobs:
     needs: [lint, tests, asterisk]
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
     steps:
       - uses: actions/checkout@v7
@@ -97,6 +97,43 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Collect package versions for both architectures
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: inventory
+          platforms: linux/amd64,linux/arm64
+          outputs: type=local,dest=${{ runner.temp }}/inventory
+          cache-from: type=gha
+
+      - name: Preserve Debian source before publishing the image
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=ntgcalls-3.0.2
+          for arch in amd64 arm64; do
+            folder="$RUNNER_TEMP/debian/$arch"
+            mkdir -p "$folder"
+            inventory="$RUNNER_TEMP/inventory/linux_$arch/debian-packages.tsv"
+            test -s "$inventory"
+            hash=$(sha256sum "$inventory" | cut -d' ' -f1)
+            asset="debian-$hash.tar"
+            if gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$asset"; then
+              continue
+            fi
+            cp "$inventory" "$folder/debian-packages.tsv"
+            for attempt in 1 2 3; do
+              if python3 packaging/debian_sources.py "$inventory" "$folder/debian-sources"; then break; fi
+              test "$attempt" -lt 3
+              sleep 20
+            done
+            tar -C "$folder" -cf "$RUNNER_TEMP/$asset" debian-packages.tsv debian-sources
+            gh release upload "$tag" "$RUNNER_TEMP/$asset"
+          done
 
       # a pull request only proves the image still builds, so one architecture is enough
       - uses: docker/build-push-action@v6

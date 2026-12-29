@@ -658,6 +658,8 @@ SIPgram uses [NTgCalls](https://github.com/pytgcalls/ntgcalls) for Telegram call
 installs it as a separate Python extension under [LGPL v3](licenses/LGPL-3.0.txt). Both the LGPL and
 [GPL v3](licenses/GPL-3.0.txt) texts are in `/app/licenses/`. See [third-party notices and source offers](THIRD_PARTY_NOTICES.md).
 
+CI publishes Debian source packages for both architectures in the dependency release. The image links to its archive in `/app/licenses/debian-source.txt`.
+
 ### NTgCalls source and replacement
 
 The Docker image pins NTgCalls to 3.0.2. To copy the source archive with both submodules from the default container, run
