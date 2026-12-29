@@ -1,3 +1,9 @@
+FROM --platform=$BUILDPLATFORM python:3.12-slim-bookworm AS ntgcalls
+
+ARG TARGETARCH
+COPY packaging/ /build/
+RUN python /build/image_licenses.py fetch "$TARGETARCH"
+
 FROM python:3.12-slim-bookworm
 
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1
@@ -7,11 +13,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends tini ca-certifi
 
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN --mount=type=bind,from=ntgcalls,source=/out,target=/wheels \
+    pip install --no-cache-dir -r requirements.txt /wheels/ntgcalls-*.whl ntgcalls==3.0.2
 
-COPY pyproject.toml README.md LICENSE NOTICE.md ./
+COPY licenses/*.txt ./licenses/
+COPY --from=ntgcalls /out/ntgcalls-3.0.2-source.tar.gz ./licenses/
+COPY packaging/image_licenses.py ./packaging/
+
+COPY pyproject.toml README.md LICENSE THIRD_PARTY_NOTICES.md ./
 COPY sipgram ./sipgram
-RUN pip install --no-cache-dir --no-deps .
+RUN pip install --no-cache-dir --no-deps . && pip check && python packaging/image_licenses.py inventory
 
 RUN useradd -m -u 1000 sipgram && mkdir -p /app/config /app/sessions && chown -R sipgram:sipgram /app
 USER sipgram

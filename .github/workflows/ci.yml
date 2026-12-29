@@ -89,6 +89,8 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE }}
+          labels: |
+            org.opencontainers.image.documentation=https://github.com/vasmarfas/SIPgram/blob/${{ github.sha }}/THIRD_PARTY_NOTICES.md
           tags: |
             type=ref,event=branch
             type=ref,event=pr

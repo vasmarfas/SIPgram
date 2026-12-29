@@ -8,8 +8,8 @@ version = "0.6.0"
 description = "Self-hosted SIP <-> Telegram voice gateway (softphone inside Telegram for your own PBX)"
 readme = "README.md"
 requires-python = ">=3.10"
-license = "LicenseRef-PolyForm-Noncommercial-1.0.0"
-license-files = ["LICENSE", "NOTICE.md"]
+license = "LicenseRef-vasmarfas-Personal-1.0"
+license-files = ["LICENSE"]
 authors = [{name = "vasmarfas"}]
 dependencies = [
     "aiohttp>=3.9",
@@ -20,8 +20,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/vasmarfas/sipgram"
-Issues = "https://github.com/vasmarfas/sipgram/issues"
+Homepage = "https://github.com/vasmarfas/SIPgram"
+Issues = "https://github.com/vasmarfas/SIPgram/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6"]

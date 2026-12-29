@@ -1,7 +1,7 @@
 # SIPgram
 
-[![ci](https://github.com/vasmarfas/sipgram/actions/workflows/ci.yml/badge.svg)](https://github.com/vasmarfas/sipgram/actions/workflows/ci.yml)
-[![license](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)](LICENSE)
+[![ci](https://github.com/vasmarfas/SIPgram/actions/workflows/ci.yml/badge.svg)](https://github.com/vasmarfas/SIPgram/actions/workflows/ci.yml)
+[![license](https://img.shields.io/badge/license-vasmarfas%20Personal%20Use%201.0-blue)](LICENSE)
 
 **[Русская версия](README.ru.md)** · **[Telegram chat](https://t.me/vasmarfas_chat)**
 
@@ -48,6 +48,7 @@ One gateway account serves every user at the same time.
 * [How it is built](#how-it-is-built)
 * [Limitations](#limitations)
 * [License](#license)
+* [Contributions](#contributions)
 
 ## Requirements
 
@@ -64,7 +65,7 @@ One gateway account serves every user at the same time.
 ## Quick start with Docker
 
 ```bash
-git clone https://github.com/vasmarfas/sipgram.git && cd sipgram
+git clone https://github.com/vasmarfas/SIPgram.git sipgram && cd sipgram
 mkdir -p config sessions
 sudo chown -R 1000:1000 config sessions
 cp config.example.yaml config/config.yaml
@@ -644,7 +645,55 @@ a ten minute conversation costs about one and a half megabytes. When the bridge 
 
 ## License
 
-[PolyForm Noncommercial License 1.0.0](LICENSE) plus [NOTICE.md](NOTICE.md), which adds the required copyright
-notice and the restrictions on redistributing forks and on the project name. The source is public but this is not
-an OSI-approved license: personal, hobby, educational and other noncommercial use is free, while commercial use
-needs a separate agreement. Pull requests are welcome.
+Copyright (c) 2026 vasmarfas
+
+Under the [vasmarfas Personal Use License 1.0](LICENSE), you can build, use and modify SIPgram privately for personal, noncommercial use at no charge.
+You need prior written permission for commercial use, distribution or promoting a fork, rebranded build, port or rewrite as a separate product.
+Pull requests and requests for exceptions are welcome. For reuse with credit or a commercial license, [open an issue](https://github.com/vasmarfas/SIPgram/issues) or email [admin@vasmarfas.com](mailto:admin@vasmarfas.com).
+
+The name **SIPgram** and the image `ghcr.io/vasmarfas/sipgram` identify the official project. Do not
+present a fork or a repackaged image as an official release.
+
+SIPgram uses [NTgCalls](https://github.com/pytgcalls/ntgcalls) for Telegram calls. The Docker image
+installs it as a separate Python extension under [LGPL v3](licenses/LGPL-3.0.txt). Both the LGPL and
+[GPL v3](licenses/GPL-3.0.txt) texts are in `/app/licenses/`. See [third-party notices and source offers](THIRD_PARTY_NOTICES.md).
+
+### NTgCalls source and replacement
+
+The Docker image pins NTgCalls to 3.0.2. To copy the source archive with both submodules from the default container, run
+
+```sh
+docker cp sipgram:/app/licenses/ntgcalls-3.0.2-source.tar.gz .
+```
+
+For a native installation, check the installed version with `python -m pip show ntgcalls` and use the
+matching upstream tag `v<version>` with its submodules. Follow the `build-wheels` job in
+`.github/workflows/build.yml` at that tag. Build for the same
+Python version, OS and CPU as the target installation. For Docker, match the platform inside the image.
+
+To replace the module locally, install the wheel in the same Python environment with
+`python -m pip install --no-deps --force-reinstall ./ntgcalls-*.whl` and restart SIPgram.
+For Docker, put the wheel in an empty directory with this Dockerfile:
+
+```dockerfile
+ARG BASE
+FROM ${BASE}
+USER root
+COPY ntgcalls-*.whl /tmp/
+RUN python -m pip install --no-deps --force-reinstall /tmp/ntgcalls-*.whl
+USER sipgram
+```
+
+Build with `docker build --build-arg BASE=sipgram:latest -t sipgram:local .`, substituting your original
+image tag for `sipgram:latest`. Set the Compose service to `image: sipgram:local`, remove its `build:`
+entry and recreate it with `docker compose up -d sipgram`. Keep your existing volumes. The source archive
+in the base image covers the original module.
+
+## Contributions
+
+You can fork the repository to prepare a pull request. We credit authors in the project history and [contributors list](https://github.com/vasmarfas/SIPgram/graphs/contributors).
+By submitting a PR you accept section 5 of [LICENSE](LICENSE). You retain authorship and allow the maintainer to modify, relicense, sublicense and use your work in free or paid versions.
+
+Confirm your agreement in the PR template. No separate form is needed. If you send a patch in an issue,
+explicitly confirm that you are submitting it for inclusion under section 5. A bug report alone requires
+no confirmation.

@@ -1,7 +1,7 @@
 # SIPgram
 
-[![ci](https://github.com/vasmarfas/sipgram/actions/workflows/ci.yml/badge.svg)](https://github.com/vasmarfas/sipgram/actions/workflows/ci.yml)
-[![license](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)](LICENSE)
+[![ci](https://github.com/vasmarfas/SIPgram/actions/workflows/ci.yml/badge.svg)](https://github.com/vasmarfas/SIPgram/actions/workflows/ci.yml)
+[![license](https://img.shields.io/badge/license-vasmarfas%20Personal%20Use%201.0-blue)](LICENSE)
 
 **[English version](README.md)** · **[Чат в Telegram](https://t.me/vasmarfas_chat)**
 
@@ -48,6 +48,7 @@
 * [Как устроено](#как-устроено)
 * [Ограничения](#ограничения)
 * [Лицензия](#лицензия)
+* [Участие в разработке](#участие-в-разработке)
 
 ## Что нужно
 
@@ -63,7 +64,7 @@
 ## Быстрый старт в Docker
 
 ```bash
-git clone https://github.com/vasmarfas/sipgram.git && cd sipgram
+git clone https://github.com/vasmarfas/SIPgram.git sipgram && cd sipgram
 mkdir -p config sessions
 sudo chown -R 1000:1000 config sessions
 cp config.example.yaml config/config.yaml
@@ -634,7 +635,55 @@ WebRTC внутри NTgCalls сам ресемплирует в Opus 48 кГц. 
 
 ## Лицензия
 
-[PolyForm Noncommercial License 1.0.0](LICENSE) вместе с [NOTICE.md](NOTICE.md), где записано обязательное
-уведомление об авторских правах и ограничения на распространение форков и использование имени проекта. Исходники
-открыты для чтения, но это не OSI-лицензия: личное, любительское и образовательное использование бесплатно,
-коммерческое требует отдельной договорённости. Pull request'ы приветствуются.
+Copyright (c) 2026 vasmarfas
+
+По [vasmarfas Personal Use License 1.0](LICENSE) можно бесплатно собирать, использовать и дорабатывать SIPgram для себя в некоммерческих целях.
+Для коммерческого использования, распространения и продвижения форка, сборки под другим именем, порта или переписанной версии как отдельного продукта нужно предварительное письменное разрешение.
+Приветствуются PR и запросы на исключения. Для повторного использования кода с указанием авторства или коммерческой лицензии откройте [issue](https://github.com/vasmarfas/SIPgram/issues) или напишите на [admin@vasmarfas.com](mailto:admin@vasmarfas.com).
+
+**SIPgram** и `ghcr.io/vasmarfas/sipgram` обозначают официальный проект и его образ. Нельзя выдавать
+форк или пересобранный образ за официальный релиз.
+
+Для звонков в Telegram SIPgram использует [NTgCalls](https://github.com/pytgcalls/ntgcalls).
+В образе Docker библиотека установлена как отдельное расширение Python под [LGPL v3](licenses/LGPL-3.0.txt).
+Тексты LGPL и [GPL v3](licenses/GPL-3.0.txt) лежат в `/app/licenses/`. См. [лицензии зависимостей и доступ к исходникам](THIRD_PARTY_NOTICES.md).
+
+### Исходники и замена NTgCalls
+
+В образе Docker закреплена версия NTgCalls 3.0.2. Исходники с обоими подмодулями можно извлечь из контейнера.
+
+```sh
+docker cp sipgram:/app/licenses/ntgcalls-3.0.2-source.tar.gz .
+```
+
+При установке без Docker версию покажет `python -m pip show ntgcalls`. В репозитории NTgCalls ей
+соответствует тег `v<версия>`. Клонируйте этот тег вместе с подмодулями. По задаче `build-wheels`
+в `.github/workflows/build.yml` этого тега соберите wheel для нужной версии Python, ОС и архитектуры
+процессора. Для Docker берите параметры внутри образа.
+
+Чтобы заменить модуль в локальной установке, в том же окружении Python выполните
+`python -m pip install --no-deps --force-reinstall ./ntgcalls-*.whl` и перезапустите SIPgram.
+Для Docker положите wheel в пустой каталог с таким Dockerfile.
+
+```dockerfile
+ARG BASE
+FROM ${BASE}
+USER root
+COPY ntgcalls-*.whl /tmp/
+RUN python -m pip install --no-deps --force-reinstall /tmp/ntgcalls-*.whl
+USER sipgram
+```
+
+Соберите образ командой `docker build --build-arg BASE=sipgram:latest -t sipgram:local .`.
+Вместо `sipgram:latest` укажите тег своего исходного образа. В Compose укажите `image: sipgram:local`,
+уберите `build:` и пересоздайте контейнер командой `docker compose up -d sipgram`. Сохраните прежние
+тома. Архив исходников в базовом образе относится к исходному модулю до замены.
+
+## Участие в разработке
+
+Для подготовки PR можно сделать форк. Авторов указываем в истории проекта и [списке участников](https://github.com/vasmarfas/SIPgram/graphs/contributors).
+Отправляя PR, вы принимаете условия раздела 5 [лицензии](LICENSE). Авторство остаётся за вами. Владелец проекта получает право изменять ваш вклад, включать его в бесплатные и платные версии, менять условия распространения и выдавать сублицензии.
+
+Подтвердите согласие в шаблоне PR. Отдельная форма не нужна. Если присылаете патч в issue, явно
+подтвердите, что предлагаете включить его в проект на условиях раздела 5. Для сообщения об ошибке
+подтверждение не требуется.

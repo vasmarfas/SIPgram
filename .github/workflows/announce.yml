@@ -6,6 +6,7 @@ on:
 
 jobs:
   telegram:
+    if: startsWith(github.event.release.tag_name, 'ntgcalls-') == false
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
